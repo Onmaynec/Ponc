@@ -14,7 +14,9 @@ test('difficulty profiles are distinct, with a safe default', () => {
   for (const key of ['reactionSeconds', 'aimError', 'deadZoneFactor']) {
     assert.ok(easy[key] > normal[key] && normal[key] > hard[key]);
   }
-  assert.ok(easy.speedFactor < normal.speedFactor && normal.speedFactor < hard.speedFactor);
+  assert.ok(
+    easy.speedFactor < normal.speedFactor && normal.speedFactor < hard.speedFactor,
+  );
 });
 
 test('AI holds its target until reaction interval elapses, then updates', () => {

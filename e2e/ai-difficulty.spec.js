@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('persists difficulty, shows it during a match and falls back on invalid values', async ({
-  page,
-}) => {
+test('persists difficulty and falls back on invalid values', async ({ page }) => {
   await page.goto('/');
   await page.locator('#difficultySelect').selectOption('hard');
   await page.reload();
@@ -10,7 +8,7 @@ test('persists difficulty, shows it during a match and falls back on invalid val
   await page.getByRole('button', { name: 'НАЧАТЬ МАТЧ' }).click();
   await expect(page.locator('#aiLabel')).toHaveText('Компьютер · Эксперт');
   await page.evaluate(() => {
-    localStorage.setItem(
+    window.localStorage.setItem(
       'ponc:match-presets:v1',
       JSON.stringify({ difficultySelect: 'invalid' }),
     );
