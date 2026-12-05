@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
 
@@ -46,3 +47,38 @@ jobs:
           name: playwright-report
           path: playwright-report
           if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [quality, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate tagged version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          lock_version=$(node -p "require('./package-lock.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          test "$version" = "$lock_version"
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-build
+          path: dist
+      - name: Package and publish tagged build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release already exists; leaving it unchanged."
+            exit 0
+          fi
+          tar -czf ponc-dist.tar.gz -C dist .
+          sha256sum ponc-dist.tar.gz > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            ponc-dist.tar.gz SHA256SUMS.txt

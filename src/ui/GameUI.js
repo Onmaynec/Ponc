@@ -1,3 +1,4 @@
+import { difficultyProfile } from '../config/aiDifficulty.js';
 import { ACHIEVEMENTS, unlockedAchievements } from '../core/Achievements.js';
 import { GAME_STATES } from '../core/constants.js';
 import { normalizeSettings, GAME_MODES, RULESETS } from '../core/MatchSettings.js';
@@ -464,7 +465,7 @@ export class GameUI {
           ? 'Пропущено'
           : snapshot.settings.mode === GAME_MODES.LOCAL
             ? 'Игрок 2'
-            : 'Компьютер';
+            : `Компьютер · ${difficultyProfile(snapshot.settings.difficulty).label}`;
     elements.rallyValue.textContent = String(snapshot.rallyHits);
     elements.bestRallyValue.textContent = String(snapshot.bestRally);
     const survival = snapshot.settings.ruleset === RULESETS.SURVIVAL;

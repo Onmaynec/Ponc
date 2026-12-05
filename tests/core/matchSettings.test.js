@@ -77,7 +77,7 @@ test('history records finished games and separates solo career stats', () => {
 
 test('hard AI is more responsive than easy AI', () => {
   const core = new GameCore();
-  const ai = new AISystem(core.config);
+  const ai = new AISystem(core.config, { random: () => 0.5 });
   const snapshot = core.getSnapshot();
   snapshot.ball.y = snapshot.paddles.ai.y + snapshot.paddles.ai.height / 2 + 17;
   snapshot.ball.vx = -300;

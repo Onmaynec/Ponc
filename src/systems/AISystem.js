@@ -1,13 +1,44 @@
-import { difficultyProfile } from '../core/MatchSettings.js';
+import { difficultyProfile } from '../config/aiDifficulty.js';
 
 export class AISystem {
-  constructor(config) {
+  constructor(config, { random = Math.random } = {}) {
     this.config = config;
+    this.random = random;
+    this.reset();
   }
 
-  createCommand(snapshot) {
+  reset() {
+    this.targetY = this.config.field.height / 2;
+    this.reactionRemainingSeconds = 0;
+    this.profile = null;
+  }
+
+  createCommand(snapshot, deltaSeconds = this.config.loop.fixedStepSeconds) {
     const profile = difficultyProfile(snapshot.settings?.difficulty);
-    const paddleCenter = snapshot.paddles.ai.y + snapshot.paddles.ai.height / 2;
+    if (profile !== this.profile) {
+      this.reset();
+      this.profile = profile;
+    }
+    this.reactionRemainingSeconds = Math.max(
+      0,
+      this.reactionRemainingSeconds - deltaSeconds,
+    );
+    if (this.reactionRemainingSeconds === 0) {
+      this.targetY = this.aim(snapshot, profile);
+      this.reactionRemainingSeconds = profile.reactionSeconds;
+    }
+    const distance =
+      this.targetY - (snapshot.paddles.ai.y + snapshot.paddles.ai.height / 2);
+    return {
+      direction:
+        Math.abs(distance) <= this.config.paddle.aiDeadZone * profile.deadZoneFactor
+          ? 0
+          : Math.sign(distance),
+      speedFactor: profile.speedFactor,
+    };
+  }
+
+  aim(snapshot, profile) {
     const ball = snapshot.ball;
     let targetY = ball.y;
     if (ball.vx > 0 && profile.prediction > 0) {
@@ -21,13 +52,7 @@ export class AISystem {
       const predicted = radius + (folded <= span ? folded : 2 * span - folded);
       targetY = ball.y + (predicted - ball.y) * profile.prediction;
     }
-    const distance = targetY - paddleCenter;
-    return {
-      direction:
-        Math.abs(distance) <= this.config.paddle.aiDeadZone * profile.deadZoneFactor
-          ? 0
-          : Math.sign(distance),
-      speedFactor: profile.speedFactor,
-    };
+    const offset = (this.random() * 2 - 1) * profile.aimError;
+    return Math.max(0, Math.min(snapshot.field.height, targetY + offset));
   }
 }

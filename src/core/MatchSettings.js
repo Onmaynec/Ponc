@@ -57,13 +57,4 @@ export function normalizeSettings(input = {}) {
   };
 }
 
-export function difficultyProfile(difficulty) {
-  switch (difficulty) {
-    case DIFFICULTIES.EASY:
-      return { speedFactor: 0.65, deadZoneFactor: 1.9, prediction: 0 };
-    case DIFFICULTIES.HARD:
-      return { speedFactor: 1.28, deadZoneFactor: 0.45, prediction: 1 };
-    default:
-      return { speedFactor: 1, deadZoneFactor: 1, prediction: 0.45 };
-  }
-}
+export { difficultyProfile } from '../config/aiDifficulty.js';

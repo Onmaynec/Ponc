@@ -26,7 +26,7 @@ export class GameCore {
     this.events = eventBus ?? new EventBus();
     this.stateMachine = new GameStateMachine(this.events);
     this.physics = new PhysicsSystem(config);
-    this.ai = new AISystem(config);
+    this.ai = new AISystem(config, { random });
     this.powerUps = new PowerUpSystem(config, random);
     this.arena = new ArenaSystem(config);
     this.training = new TrainingSystem();
@@ -137,7 +137,7 @@ export class GameCore {
             ...secondPlayerCommand,
             speedFactor: this.config.paddle.playerSpeed / this.config.paddle.aiSpeed,
           }
-        : this.ai.createCommand(this.getSnapshot());
+        : this.ai.createCommand(this.getSnapshot(), deltaSeconds);
     const ballBefore = { vx: this.model.ball.vx };
     const goal = this.physics.update(
       this.model,
@@ -178,6 +178,7 @@ export class GameCore {
 
   beginServe() {
     this.resetBall();
+    this.ai.reset();
     this.rallyHits = 0;
     this.lastHitter = null;
     this.powerUps.resetRound(this.model);
@@ -312,6 +313,7 @@ export class GameCore {
     if (this.settings.ruleset === RULESETS.TRAINING) this.applyTrainingDrill();
   }
   resetPositions() {
+    this.ai.reset();
     const centerY = this.config.field.height / 2 - this.config.paddle.height / 2;
     this.model.paddles.player.y = centerY;
     this.model.paddles.ai.y = centerY;
